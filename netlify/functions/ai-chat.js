@@ -48,6 +48,7 @@ export const handler = async (event) => {
             .filter(m => m && typeof m.text === 'string' && m.text.trim())
             .slice(-20)
             .map(m => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text }));
+        while (safeHistory.length && safeHistory[0].role === 'assistant') safeHistory.shift();
 
         const messages = [
             { role: 'system', content: systemPrompt },
@@ -79,6 +80,9 @@ export const handler = async (event) => {
 
         const data = await response.json();
         const reply = extractAiText(data);
+        console.log('ai-chat: cloudflare status', response.status,
+            'result keys', Object.keys(data?.result || {}),
+            'reply length', reply.length);
         if (!reply) {
             console.error('Cloudflare API empty response:', JSON.stringify(data).slice(0, 500));
             return {

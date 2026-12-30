@@ -51,7 +51,7 @@ export default function AIAssistantModal() {
             console.error('AI Error:', err);
             setMessages(prev => {
                 const newMessages = [...prev];
-                newMessages[newMessages.length - 1].text = 'Sorry, I am having trouble connecting to my brain right now.';
+                newMessages[newMessages.length - 1].text = `Sorry, I am having trouble connecting to my brain right now. (${err.message})`;
                 return newMessages;
             });
         } finally {
