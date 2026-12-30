@@ -1,5 +1,24 @@
 // netlify/functions/scrape.js
 
+
+// Workers AI response shape varies by model: result.response may be a
+// string or a parsed object, and some models return OpenAI-style
+// choices[]. Normalise all of those to text.
+function extractAiText(data) {
+    const result = data?.result ?? data;
+    const choice = result?.choices?.[0] ?? data?.choices?.[0];
+    const content = choice?.message?.content ?? choice?.text;
+    if (typeof content === 'string' && content.trim()) return content;
+    if (Array.isArray(content)) {
+        const text = content.map(part => part?.text || '').join('');
+        if (text.trim()) return text;
+    }
+    const response = result?.response;
+    if (typeof response === 'string') return response;
+    if (response && typeof response === 'object') return JSON.stringify(response);
+    return '';
+}
+
 export const handler = async (event, context) => {
     if (event.httpMethod !== 'POST') {
         return { statusCode: 405, body: 'Method Not Allowed' };
@@ -87,7 +106,7 @@ export const handler = async (event, context) => {
 
         const data = await response.json();
         
-        let resultText = data?.result?.response || '';
+        let resultText = extractAiText(data);
         
         // Clean up markdown code blocks or conversational text
         const jsonMatch = resultText.match(/\{[\s\S]*\}/);

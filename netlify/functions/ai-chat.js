@@ -1,6 +1,25 @@
 // netlify/functions/ai-chat.js
 // Proxies MealMate AI chat to Cloudflare Workers AI.
 // Requires Netlify env vars: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN.
+
+// Workers AI response shape varies by model: result.response may be a
+// string or a parsed object, and some models return OpenAI-style
+// choices[]. Normalise all of those to text.
+function extractAiText(data) {
+    const result = data?.result ?? data;
+    const choice = result?.choices?.[0] ?? data?.choices?.[0];
+    const content = choice?.message?.content ?? choice?.text;
+    if (typeof content === 'string' && content.trim()) return content;
+    if (Array.isArray(content)) {
+        const text = content.map(part => part?.text || '').join('');
+        if (text.trim()) return text;
+    }
+    const response = result?.response;
+    if (typeof response === 'string') return response;
+    if (response && typeof response === 'object') return JSON.stringify(response);
+    return '';
+}
+
 export const handler = async (event) => {
     if (event.httpMethod !== 'POST') {
         return { statusCode: 405, body: JSON.stringify({ error: 'Method Not Allowed' }) };
@@ -59,7 +78,7 @@ export const handler = async (event) => {
         }
 
         const data = await response.json();
-        const reply = data?.result?.response;
+        const reply = extractAiText(data);
         if (!reply) {
             console.error('Cloudflare API empty response:', JSON.stringify(data).slice(0, 500));
             return {
