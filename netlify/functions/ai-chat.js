@@ -1,7 +1,7 @@
 // netlify/functions/ai-chat.js
 // Proxies MealMate AI chat to Cloudflare Workers AI.
 // Requires Netlify env vars: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN.
-exports.handler = async (event) => {
+export const handler = async (event) => {
     if (event.httpMethod !== 'POST') {
         return { statusCode: 405, body: JSON.stringify({ error: 'Method Not Allowed' }) };
     }
