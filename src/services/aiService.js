@@ -4,9 +4,9 @@ export const aiService = {
      * Uses a Cloudflare Pages Function as a secure proxy to the AI binding.
      */
     chat: async (message, history = [], settings = {}, onChunk) => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 60000);
         try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 60000);
 
             const response = await fetch('/.netlify/functions/ai-chat', {
                 method: 'POST',
