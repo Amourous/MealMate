@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import { supabase } from '../../services/supabaseClient.js';
+import { supabase } from '../../services/neonClient.js';
 import { authApi } from '../../services/authApi.js';
 
 const AuthContext = createContext();

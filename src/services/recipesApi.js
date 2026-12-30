@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient.js';
+import { supabase } from './neonClient.js';
 
 const RECIPE_SELECT = `
     *,
@@ -7,7 +7,7 @@ const RECIPE_SELECT = `
 `;
 
 /**
- * Maps Supabase recipe row (with joins) to frontend recipe shape
+ * Maps Neon recipe row (with joins) to frontend recipe shape
  */
 function mapRecipe(r) {
     if (!r) return r;

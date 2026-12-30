@@ -1,7 +1,8 @@
 -- ============================================================
 -- MealMate Community Recipes Seed
 -- Clears all public recipes and inserts fresh community ones
--- Run in: Supabase SQL Editor
+-- Run in: Neon Console > SQL Editor, AFTER neon_migration.sql
+-- (public recipes are inserted with user_id NULL; run as project owner)
 -- ============================================================
 
 -- Step 1: Clear existing public recipes (cascade deletes ingredients & tags links)

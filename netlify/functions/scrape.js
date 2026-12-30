@@ -15,16 +15,16 @@ exports.handler = async (event, context) => {
     }
 
     try {
-        const { url } = JSON.parse(event.body);
-        if (!url) {
-            return { statusCode: 400, body: JSON.stringify({ error: 'URL is required' }) };
+        const { url } = JSON.parse(event.body || '{}');
+        if (!url || !/^https?:\/\//i.test(url)) {
+            return { statusCode: 400, body: JSON.stringify({ error: 'A valid http(s) URL is required' }) };
         }
 
         // 1. Fetch raw markdown of the webpage using Jina AI's reader
         // 1. Fetch raw markdown of the webpage using Jina AI's reader
         const jinaResponse = await fetch('https://r.jina.ai/' + url, {
             headers: { 'Accept': 'text/plain' },
-            signal: AbortSignal.timeout(4000)
+            signal: AbortSignal.timeout(15000)
         });
 
         if (!jinaResponse.ok) {
@@ -34,10 +34,10 @@ exports.handler = async (event, context) => {
         const pageMarkdown = await jinaResponse.text();
 
         // 2. Pass markdown to Cloudflare AI for structured JSON extraction
-        const prompt = \`
+        const prompt = `
         You are an expert culinary AI. Below is the full scraped text of a webpage. 
         Please extract the recipe title, a strict list of ingredients, and the step-by-step instructions.
-        Format the instructions as a numbered string (e.g. "1. Do this.\\n2. Do that.").
+        Format the instructions as a numbered string (e.g. "1. Do this.\n2. Do that.").
         Format the ingredients as an array of objects. 
         
         CRITICAL INSTRUCTION FOR INGREDIENTS:
@@ -50,7 +50,7 @@ exports.handler = async (event, context) => {
 
         Webpage Text:
         ---
-        \${pageMarkdown.substring(0, 3000)} 
+        ${pageMarkdown.substring(0, 3000)} 
         ---
 
         Return ONLY a strict JSON object matching this structure:
@@ -59,7 +59,7 @@ exports.handler = async (event, context) => {
             "ingredients": [{"name": "string", "quantity": number, "unit": "string"}],
             "instructions": "string"
         }
-        \`;
+        `;
 
         const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/meta/llama-3-8b-instruct`, {
             method: 'POST',
@@ -76,7 +76,7 @@ exports.handler = async (event, context) => {
                 max_tokens: 1024,
                 temperature: 0.2
             }),
-            signal: AbortSignal.timeout(5000)
+            signal: AbortSignal.timeout(25000)
         });
 
         if (!response.ok) {
@@ -87,7 +87,7 @@ exports.handler = async (event, context) => {
 
         const data = await response.json();
         
-        let resultText = data.result.response;
+        let resultText = data?.result?.response || '';
         
         // Clean up markdown code blocks or conversational text
         const jsonMatch = resultText.match(/\{[\s\S]*\}/);

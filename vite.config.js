@@ -17,7 +17,7 @@ export default defineConfig({
             if (id.includes('sortablejs') || id.includes('i18next') || id.includes('react-i18next')) {
               return 'utils';
             }
-            if (id.includes('@supabase')) {
+            if (id.includes('@neon')) {
               return 'db';
             }
           }

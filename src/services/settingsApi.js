@@ -1,9 +1,9 @@
-import { supabase } from './supabaseClient.js';
+import { supabase } from './neonClient.js';
 import { storageService } from './storageService.js';
 
 export const settingsApi = {
     /**
-     * Fetch settings from Supabase and sync to local storage
+     * Fetch settings from Neon and sync to local storage
      */
     syncFromServer: async () => {
         try {
@@ -29,7 +29,7 @@ export const settingsApi = {
     },
 
     /**
-     * Push settings to Supabase (upsert - creates or updates)
+     * Push settings to Neon (upsert - creates or updates)
      */
     pushToServer: async (settings) => {
         try {

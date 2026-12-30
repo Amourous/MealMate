@@ -17,7 +17,7 @@ vi.mock('../services/settingsApi.js', () => ({
 
 // Mock Supabase auth so AuthProvider treats the user as logged in.
 const MOCK_SUPABASE_USER = { id: 'test-user', email: 'test@mealmate.com' };
-vi.mock('../services/supabaseClient.js', () => ({
+vi.mock('../services/neonClient.js', () => ({
     supabase: {
         auth: {
             getSession: vi.fn(async () => ({ data: { session: { user: MOCK_SUPABASE_USER } } })),

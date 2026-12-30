@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient.js';
+import { supabase } from './neonClient.js';
 
 function mapPantryItem(item) {
     if (!item) return item;

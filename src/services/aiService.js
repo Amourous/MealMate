@@ -22,8 +22,6 @@ export const aiService = {
                 signal: controller.signal
             });
 
-            clearTimeout(timeoutId);
-
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
                 throw new Error(errorData.error || 'Failed to connect to the Cloud AI brain');
@@ -39,7 +37,10 @@ export const aiService = {
             return { reply: data.reply || 'Error: Empty reply' };
         } catch (err) {
             console.error('Cloud AI Error:', err);
+            if (err.name === 'AbortError') throw new Error('AI took too long to respond. Please try again.');
             throw err;
+        } finally {
+            clearTimeout(timeoutId);
         }
     }
 };
